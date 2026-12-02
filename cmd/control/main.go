@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"tomaskala.com/control/internal/control"
+	"tomaskala.com/control/internal/nixos"
 )
 
 type action string
