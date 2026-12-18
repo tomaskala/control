@@ -20,7 +20,7 @@
         pname = "control";
         version = "0.1.0";
         src = ./.;
-        subPackages = [ "cmd/control" ];
+        subPackages = [ "cmd/control" "cmd/controld" ];
         vendorHash = null;
         meta.mainProgram = "control";
       };

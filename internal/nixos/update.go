@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 )
 
+type NixosCommand func(context.Context, Flake, io.Writer, io.Writer) ([]ClosureDiff, error)
+
 func Switch(ctx context.Context, flake Flake, stdout, stderr io.Writer) ([]ClosureDiff, error) {
 	before, err := filepath.EvalSymlinks(CurrentSystem)
 	if err != nil {
