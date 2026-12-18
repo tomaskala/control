@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"tomaskala.com/control/internal/nixos"
 )
@@ -39,94 +38,37 @@ func printDiff(diff []nixos.ClosureDiff) {
 	}
 }
 
-func runSwitchAction(ctx context.Context, flake nixos.Flake, before string) {
-	after, cleanup, err := nixos.Build(ctx, flake, os.Stderr)
+func runSwitchAction(ctx context.Context, flake nixos.Flake) {
+	diff, err := nixos.Switch(ctx, flake, os.Stdout, os.Stderr)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error building flake: %v", err)
-		os.Exit(1)
-	}
-	defer cleanup()
-
-	if err := nixos.SetProfile(ctx, after, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintf(os.Stderr, "error setting profile: %v", err)
-		os.Exit(1)
-	}
-
-	if err := nixos.SwitchToConfiguration(ctx, after, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintf(os.Stderr, "error switching to configuration: %v", err)
-		os.Exit(1)
-	}
-
-	diff, err := nixos.DiffClosures(ctx, before, after, os.Stderr)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error calculating closure diff: %v", err)
-		os.Exit(1)
+		fmt.Fprintf(os.Stderr, "%v", err)
 	}
 
 	printDiff(diff)
 }
 
-func runBootAction(ctx context.Context, flake nixos.Flake, before string) {
-	after, cleanup, err := nixos.Build(ctx, flake, os.Stderr)
+func runBootAction(ctx context.Context, flake nixos.Flake) {
+	diff, err := nixos.Boot(ctx, flake, os.Stdout, os.Stderr)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error building flake: %v", err)
-		os.Exit(1)
-	}
-	defer cleanup()
-
-	if err := nixos.SetProfile(ctx, after, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintf(os.Stderr, "error setting profile: %v", err)
-		os.Exit(1)
-	}
-
-	if err := nixos.BootToConfiguration(ctx, after, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintf(os.Stderr, "error switching to configuration: %v", err)
-		os.Exit(1)
-	}
-
-	diff, err := nixos.DiffClosures(ctx, before, after, os.Stderr)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error calculating closure diff: %v", err)
-		os.Exit(1)
+		fmt.Fprintf(os.Stderr, "%v", err)
 	}
 
 	printDiff(diff)
 }
 
-func runTestAction(ctx context.Context, flake nixos.Flake, before string) {
-	after, cleanup, err := nixos.Build(ctx, flake, os.Stderr)
+func runTestAction(ctx context.Context, flake nixos.Flake) {
+	diff, err := nixos.Test(ctx, flake, os.Stdout, os.Stderr)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error building flake: %v", err)
-		os.Exit(1)
-	}
-	defer cleanup()
-
-	if err := nixos.TestConfiguration(ctx, after, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintf(os.Stderr, "error switching to configuration: %v", err)
-		os.Exit(1)
-	}
-
-	diff, err := nixos.DiffClosures(ctx, before, after, os.Stderr)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error calculating closure diff: %v", err)
-		os.Exit(1)
+		fmt.Fprintf(os.Stderr, "%v", err)
 	}
 
 	printDiff(diff)
 }
 
-func runPreviewAction(ctx context.Context, flake nixos.Flake, before string) {
-	after, cleanup, err := nixos.Build(ctx, flake, os.Stderr)
+func runPreviewAction(ctx context.Context, flake nixos.Flake) {
+	diff, err := nixos.Preview(ctx, flake, os.Stdout, os.Stderr)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error building flake: %v", err)
-		os.Exit(1)
-	}
-	defer cleanup()
-
-	diff, err := nixos.DiffClosures(ctx, before, after, os.Stderr)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error calculating closure diff: %v", err)
-		os.Exit(1)
+		fmt.Fprintf(os.Stderr, "%v", err)
 	}
 
 	printDiff(diff)
@@ -150,21 +92,16 @@ func main() {
 		os.Exit(1)
 	}
 
-	before, err := filepath.EvalSymlinks(nixos.CurrentSystem)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error resolving current system path: %v", err)
-		os.Exit(1)
-	}
 	ctx := context.Background()
 
 	switch action {
 	case actionSwitch:
-		runSwitchAction(ctx, flake, before)
+		runSwitchAction(ctx, flake)
 	case actionBoot:
-		runBootAction(ctx, flake, before)
+		runBootAction(ctx, flake)
 	case actionTest:
-		runTestAction(ctx, flake, before)
+		runTestAction(ctx, flake)
 	case actionPreview:
-		runPreviewAction(ctx, flake, before)
+		runPreviewAction(ctx, flake)
 	}
 }
