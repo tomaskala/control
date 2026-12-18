@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: calc(80ch + 2rem);
+  margin: 0 auto;
+  padding: 1rem;
+  font: 1rem/1.6 monospace;
+  overflow-wrap: break-word;
+  background: light-dark(#ffffff, #151515);
+  color: light-dark(#222222, #dddddd);
+}
+
+main {
+  flex-grow: 1;
+}
+
+a {
+  color: light-dark(#0645ad, #8ab4f8);
+}
+
+li p {
+  margin: 0 0 1rem;
+}
+
+ul {
+  list-style-type: square;
+}
+
+pre {
+  max-height: 300px;
+  overflow-x: auto;
+  overflow-y: auto;
+}

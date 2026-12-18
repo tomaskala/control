@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Server control">
+    <title>Server control</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <header>
+      <h1>Server control</h1>
+      <p>Manage the server over a REST API</p>
+    </header>
+
+    <main>
+      <h2>System update</h2>
+      <button id="switch">Switch</button>
+      <button id="boot">Boot</button>
+      <button id="test">Test</button>
+      <button id="preview">Preview</button>
+
+      <h3>Diff</h3>
+      <pre id="diff">No diff to display</pre>
+
+      <h3>Stdout</h3>
+      <pre id="stdout">No stdout to display</pre>
+
+      <h3>Stderr</h3>
+      <pre id="stderr">No stderr to display</pre>
+    </main>
+  </body>
+</html>
