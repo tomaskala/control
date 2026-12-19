@@ -3,20 +3,34 @@ const bootButton = document.querySelector("#boot");
 const testButton = document.querySelector("#test");
 const previewButton = document.querySelector("#preview");
 
+const errorsView = document.querySelector("#errors");
 const diffView = document.querySelector("#diff");
 const stdoutView = document.querySelector("#stdout");
 const stderrView = document.querySelector("#stderr");
 
 async function sendRequest(endpoint) {
-  const response = await fetch(endpoint, {
-    method: "POST",
-  });
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+    });
 
-  const { logs: { stdout, stderr }, closureDiff } = await response.json();
+    if (!response.ok) {
+      errorsView.textContent = JSON.stringify({
+        status: response.status,
+        message: response.text(),
+      }, null, 2);
 
-  diffView.textContent = JSON.stringify(closureDiff, null, 2);
-  stdoutView.textContent = stdout;
-  stderrView.textContent = stderr;
+      return;
+    }
+
+    const { logs: { stdout, stderr }, closureDiff } = await response.json();
+
+    diffView.textContent = JSON.stringify(closureDiff, null, 2);
+    stdoutView.textContent = stdout;
+    stderrView.textContent = stderr;
+  } catch (e) {
+    errorsView.textContent = e.message;
+  }
 }
 
 switchButton.addEventListener("click", async (e) => {
