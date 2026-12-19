@@ -31,5 +31,13 @@
           inherit control;
         }
       );
+
+      nixosModules.default = { pkgs, lib, ... }: {
+        imports = [ ./nix/module.nix ];
+
+        config.services.control.package =
+          lib.mkDefault
+            self.packages.${pkgs.stdenv.hostPlatform.system}.control;
+      };
     };
 }
